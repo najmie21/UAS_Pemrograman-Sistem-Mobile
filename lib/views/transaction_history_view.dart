@@ -28,39 +28,58 @@ class _TransactionHistoryViewState extends State<TransactionHistoryView> {
     border: Border.all(color: const Color(0xFFE6ECEA)),
   );
 
-  String _rp(double v) => AppFormatters.rupiah(v).replaceAll(RegExp(r'\s+'), '');
+  String _rp(double v) =>
+      AppFormatters.rupiah(v).replaceAll(RegExp(r'\s+'), '');
 
-  void _changeMonth(int delta) => setState(() {
-    final now = DateTime.now();
-    _month = _byMonth
-        ? DateTime(_month.year, _month.month + delta)
-        : DateTime(now.year, now.month);
-    _byMonth = true;
-  });
+  void _changeMonth(int delta) {
+    setState(() {
+      final now = DateTime.now();
+      _month = _byMonth
+          ? DateTime(_month.year, _month.month + delta)
+          : DateTime(now.year, now.month);
+      _byMonth = true;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const CustomText('Riwayat Transaksi', fontSize: 20, fontWeight: FontWeight.w600),
+        title: const CustomText(
+          'Riwayat Transaksi',
+          fontSize: 20,
+          fontWeight: FontWeight.w600,
+        ),
       ),
       body: Obx(() {
         if (_txC.isLoading.value && _txC.transactions.isEmpty) {
           return const LoadingStateWidget(message: 'Memuat riwayat...');
         }
         if (_txC.errorMessage.isNotEmpty && _txC.transactions.isEmpty) {
-          return ErrorStateWidget(message: _txC.errorMessage.value, onRetry: _txC.loadTransactions);
+          return ErrorStateWidget(
+            message: _txC.errorMessage.value,
+            onRetry: _txC.loadTransactions,
+          );
         }
 
         final list = _txC.transactions.where((tx) {
           if (_type != 'all' && tx.type != _type) return false;
-          if (_byMonth && (tx.date.year != _month.year || tx.date.month != _month.month)) return false;
+          if (_byMonth &&
+              (tx.date.year != _month.year || tx.date.month != _month.month)) {
+            return false;
+          }
           return true;
         }).toList();
 
-        final income = list.where((t) => t.type == 'income').fold(0.0, (s, t) => s + t.amount);
-        final expense = list.where((t) => t.type == 'expense').fold(0.0, (s, t) => s + t.amount);
-        final monthLabel = _byMonth ? DateFormat('MMMM yyyy', 'id_ID').format(_month) : 'Semua Bulan';
+        final income = list
+            .where((t) => t.type == 'income')
+            .fold(0.0, (s, t) => s + t.amount);
+        final expense = list
+            .where((t) => t.type == 'expense')
+            .fold(0.0, (s, t) => s + t.amount);
+        final monthLabel = _byMonth
+            ? DateFormat('MMMM yyyy', 'id_ID').format(_month)
+            : 'Semua Bulan';
 
         return Column(
           children: [
@@ -73,19 +92,38 @@ class _TransactionHistoryViewState extends State<TransactionHistoryView> {
                     decoration: _boxDeco,
                     child: Row(
                       children: [
-                        IconButton(onPressed: () => _changeMonth(-1), icon: const Icon(Icons.chevron_left)),
+                        IconButton(
+                          onPressed: () => _changeMonth(-1),
+                          icon: const Icon(Icons.chevron_left),
+                        ),
                         Expanded(
                           child: InkWell(
                             onTap: () => setState(() => _byMonth = !_byMonth),
                             child: Padding(
                               padding: const EdgeInsets.symmetric(vertical: 10),
-                              child: CustomText(monthLabel, fontWeight: FontWeight.w600, textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis),
+                              child: CustomText(
+                                monthLabel,
+                                fontWeight: FontWeight.w600,
+                                textAlign: TextAlign.center,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
                             ),
                           ),
                         ),
                         if (_byMonth)
-                          IconButton(onPressed: () => setState(() => _byMonth = false), icon: const Icon(Icons.close, size: 18, color: Colors.grey)),
-                        IconButton(onPressed: () => _changeMonth(1), icon: const Icon(Icons.chevron_right)),
+                          IconButton(
+                            onPressed: () => setState(() => _byMonth = false),
+                            icon: const Icon(
+                              Icons.close,
+                              size: 18,
+                              color: Colors.grey,
+                            ),
+                          ),
+                        IconButton(
+                          onPressed: () => _changeMonth(1),
+                          icon: const Icon(Icons.chevron_right),
+                        ),
                       ],
                     ),
                   ),
@@ -108,25 +146,49 @@ class _TransactionHistoryViewState extends State<TransactionHistoryView> {
             if (list.isNotEmpty)
               Container(
                 margin: const EdgeInsets.fromLTRB(16, 0, 16, 10),
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 10,
+                ),
                 decoration: _boxDeco,
                 child: _type == 'all'
                     ? Row(
                         children: [
-                          _stat('Pemasukan', '+${_rp(income)}', AppTheme.income),
-                          Container(width: 1, height: 28, margin: const EdgeInsets.symmetric(horizontal: 12), color: const Color(0xFFE6ECEA)),
-                          _stat('Pengeluaran', '-${_rp(expense)}', AppTheme.expense),
+                          _stat(
+                            'Pemasukan',
+                            '+${_rp(income)}',
+                            AppTheme.income,
+                          ),
+                          Container(
+                            width: 1,
+                            height: 28,
+                            margin: const EdgeInsets.symmetric(horizontal: 12),
+                            color: const Color(0xFFE6ECEA),
+                          ),
+                          _stat(
+                            'Pengeluaran',
+                            '-${_rp(expense)}',
+                            AppTheme.expense,
+                          ),
                         ],
                       )
                     : Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          CustomText('${list.length} transaksi', fontSize: 12.5, color: Colors.grey.shade700),
                           CustomText(
-                            _type == 'income' ? '+${_rp(income)}' : '-${_rp(expense)}',
+                            '${list.length} transaksi',
+                            fontSize: 12.5,
+                            color: Colors.grey.shade700,
+                          ),
+                          CustomText(
+                            _type == 'income'
+                                ? '+${_rp(income)}'
+                                : '-${_rp(expense)}',
                             fontSize: 13.5,
                             fontWeight: FontWeight.bold,
-                            color: _type == 'income' ? AppTheme.income : AppTheme.expense,
+                            color: _type == 'income'
+                                ? AppTheme.income
+                                : AppTheme.expense,
                           ),
                         ],
                       ),
@@ -141,7 +203,8 @@ class _TransactionHistoryViewState extends State<TransactionHistoryView> {
                         children: [
                           EmptyStateWidget(
                             message: _txC.transactions.isEmpty
-                                ? 'Belum ada catatan transaksi.\nMulai catat dari tab Beranda.'
+                                ? 'Belum ada catatan transaksi.\n'
+                                    'Mulai catat dari tab Beranda.'
                                 : 'Tidak ada transaksi untuk filter ini.',
                           ),
                         ],
@@ -152,7 +215,10 @@ class _TransactionHistoryViewState extends State<TransactionHistoryView> {
                         itemCount: list.length,
                         itemBuilder: (_, i) => TransactionCard(
                           tx: list[i],
-                          onTap: () => Get.toNamed(AppRoutes.transactionForm, arguments: list[i]),
+                          onTap: () => Get.toNamed(
+                            AppRoutes.transactionForm,
+                            arguments: list[i],
+                          ),
                         ),
                       ),
               ),
@@ -166,7 +232,12 @@ class _TransactionHistoryViewState extends State<TransactionHistoryView> {
   Widget _chip(String val, String label, Color color) {
     final active = _type == val;
     return ChoiceChip(
-      label: CustomText(label, fontSize: 12.5, fontWeight: FontWeight.w600, color: active ? Colors.white : Colors.grey.shade700),
+      label: CustomText(
+        label,
+        fontSize: 12.5,
+        fontWeight: FontWeight.w600,
+        color: active ? Colors.white : Colors.grey.shade700,
+      ),
       selected: active,
       showCheckmark: false,
       visualDensity: VisualDensity.compact,
@@ -178,13 +249,26 @@ class _TransactionHistoryViewState extends State<TransactionHistoryView> {
     );
   }
 
-  Widget _stat(String label, String value, Color color) => Expanded(
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        CustomText(label, fontSize: 11, color: Colors.grey.shade600),
-        CustomText(value, fontSize: 13.5, fontWeight: FontWeight.bold, color: color, maxLines: 1, overflow: TextOverflow.ellipsis),
-      ],
-    ),
-  );
+  Widget _stat(String label, String value, Color color) {
+    return Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          CustomText(
+            label,
+            fontSize: 11,
+            color: Colors.grey.shade600,
+          ),
+          CustomText(
+            value,
+            fontSize: 13.5,
+            fontWeight: FontWeight.bold,
+            color: color,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
+      ),
+    );
+  }
 }
