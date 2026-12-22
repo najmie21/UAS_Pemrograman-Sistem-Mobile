@@ -1,17 +1,24 @@
-# dompet_ku
 
-A new Flutter project.
+# Homely
 
-## Getting Started
+Aplikasi mobile pencatat keuangan rumah tangga berbasis Flutter dengan arsitektur GetX, penyimpanan offline SQLite, sinkronisasi cloud Firebase (Auth & Firestore), grafik keuangan, ekspor CSV, dan notifikasi pengingat harian.
 
-This project is a starting point for a Flutter application.
+## Fitur Utama
+- Login & Daftar: Email/Password dan Google Sign-In dengan sesi otomatis (*auto-login*).
+- CRUD Transaksi Offline-First: Tetap berjalan saat offline (SQLite `homely.db`) dan otomatis sinkron ke Cloud Firestore saat online.
+- Dashboard & Riwayat: Kartu saldo, grafik batang Pemasukan vs Pengeluaran, serta filter riwayat per bulan dan jenis transaksi.
+- Laporan & Ekspor CSV: Dua *Pie Chart* per kategori setiap bulan dan ekspor laporan ke file `.csv`.
+- Pengingat Harian: Notifikasi terjadwal harian sesuai jam pilihan pengguna.
 
-A few resources to get you started if this is your first Flutter project:
-
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Cara Menjalankan
+1. Clone repositori dan masuk ke folder project:
+   `git clone https://github.com/najmie21/UAS_Pemrograman-Sistem-Mobile.git`
+   `cd UAS_Pemrograman-Sistem-Mobile`
+2. Unduh dependensi:
+   `flutter pub get`
+3. Pastikan konfigurasi Firebase (`google-services.json` & `lib/firebase_options.dart`) sudah terpasang dan metode login Email & Google aktif di Firebase Console.
+4. Jalankan aplikasi:
+   flutter run
+5. Build APK rilis:
+   `flutter build apk --release`
+   Output APK: `build/app/outputs/flutter-apk/app-release.apk`
