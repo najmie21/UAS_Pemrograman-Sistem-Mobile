@@ -11,9 +11,9 @@ class CustomText extends StatelessWidget {
   final TextOverflow? overflow;
 
   const CustomText(
-    this.text, {
-    super.key,
-    this.fontSize = 14,
+    this.text, { //positional parameter for text
+    super.key, // meneruskan kunci identitas widget ke kelas induk
+    this.fontSize = 14, // didalam kurung kurawal itu named parameter
     this.fontWeight = FontWeight.normal,
     this.color,
     this.textAlign,

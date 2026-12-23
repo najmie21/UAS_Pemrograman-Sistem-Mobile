@@ -18,48 +18,6 @@ class AuthService {
     }
   }
 
-  Future<User?> login(String email, String password) async {
-    final cred = await _auth.signInWithEmailAndPassword(
-      email: email.trim(),
-      password: password,
-    );
-    return cred.user;
-  }
-
-  Future<User?> register(String name, String email, String password) async {
-    final cred = await _auth.createUserWithEmailAndPassword(
-      email: email.trim(),
-      password: password,
-    );
-    await cred.user?.updateDisplayName(name.trim());
-    await cred.user?.reload();
-    return _auth.currentUser;
-  }
-
-  Future<User?> loginWithGoogle() async {
-    if (kIsWeb) {
-      final cred = await _auth.signInWithPopup(GoogleAuthProvider());
-      return cred.user;
-    }
-
-    await _ensureGoogleInitialized();
-    final GoogleSignInAccount googleUser =
-        await GoogleSignIn.instance.authenticate();
-
-    final String? idToken = googleUser.authentication.idToken;
-    final GoogleSignInClientAuthorization? authz = await googleUser
-        .authorizationClient
-        .authorizationForScopes(['email', 'profile']);
-
-    final OAuthCredential credential = GoogleAuthProvider.credential(
-      idToken: idToken,
-      accessToken: authz?.accessToken,
-    );
-
-    final cred = await _auth.signInWithCredential(credential);
-    return cred.user;
-  }
-
   Future<void> logout() async {
     try {
       if (!kIsWeb) {
